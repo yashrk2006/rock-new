@@ -1,16 +1,33 @@
-# React + Vite
+# ROCKFALL.AI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+"An advanced AI-powered mining safety platform that integrates real-time sensor data, predictive analytics, and instant alerts to prevent rockfall hazards and ensure worker safety."
 
-Currently, two official plugins are available:
+## Tech Stack
+- **Frontend**: React + Vite + TailwindCSS
+- **Backend**: Node.js + Express
+- **Database**: SQLite
+- **Real-Time**: Socket.io
+- **Features**: 
+  - Real-time Sensor Monitoring (LiDAR, Seismic, etc.)
+  - Predictive AI Analytics (Risk Scoring)
+  - Instant Alert System
+  - Role-based Authentication (with Auto-Registration)
+  - 3D-style Mine Map Visualization
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Getting Started
 
-## React Compiler
+1.  **Install Dependencies**
+    ```bash
+    npm install
+    cd server
+    npm install
+    cd ..
+    ```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+2.  **Run Application** (Runs both Client & Server)
+    ```bash
+    npm run dev
+    # In a separate terminal for server if needed, or use concurrently script
+    cd server && npm start
+    ```
+    *Note: The project is set up to run frontend on port 5173 and backend on port 3001.*
