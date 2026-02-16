@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
 import PageTransition from './components/PageTransition';
 import { TextReveal } from './components/TextReveal';
 import AnimatedCounter from './components/AnimatedCounter';

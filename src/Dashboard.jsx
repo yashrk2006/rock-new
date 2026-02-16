@@ -1,10 +1,47 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import PageTransition from './components/PageTransition';
 import AnimatedCounter from './components/AnimatedCounter';
-import { motion } from 'framer-motion';
+import { motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
+import { useSocket } from './SocketContext';
 
 export default function Dashboard() {
+    const { socket } = useSocket();
+    const [stats, setStats] = useState({
+        risk_score: 30,
+        active_sensors: 84,
+        alerts_count: 3
+    });
+    const [alerts, setAlerts] = useState([
+        { id: 1, severity: 'Critical', message: 'Minor slide detected', sector: 'Sector 4-B', time: '2 min ago' },
+        { id: 2, severity: 'Warning', message: 'Vibration threshold', sector: 'Haul Road C', time: '15 min ago' },
+        { id: 3, severity: 'Info', message: 'Sensor 12 Calibrated', sector: '', time: '1 hr ago' }
+    ]);
+    const [connectionStatus, setConnectionStatus] = useState('Connecting...');
+
+    useEffect(() => {
+        if (!socket) return;
+
+        setConnectionStatus('Online');
+
+        socket.on('stats_update', (newStats) => {
+            setStats(prev => ({ ...prev, ...newStats }));
+        });
+
+        socket.on('alert_new', (newAlert) => {
+            setAlerts(prev => [newAlert, ...prev].slice(0, 5));
+        });
+
+        socket.on('disconnect', () => {
+            setConnectionStatus('Offline');
+        });
+
+        return () => {
+            socket.off('stats_update');
+            socket.off('alert_new');
+            socket.off('disconnect');
+        };
+    }, [socket]);
     return (
         <PageTransition>
             <div className="bg-background-light dark:bg-background-dark font-display text-primary dark:text-gray-200 h-full overflow-hidden flex flex-col h-screen">
@@ -28,13 +65,15 @@ export default function Dashboard() {
                         </div>
                     </div>
                     <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-2 px-3 py-1 bg-primary-light rounded text-xs text-white">
-                            <span className="w-2 h-2 rounded-full bg-status-safe animate-pulse"></span>
-                            <span>System Operational</span>
+                        <div className={`flex items-center gap-2 px-3 py-1 rounded text-xs text-white ${connectionStatus === 'Online' ? 'bg-status-safe' : 'bg-status-critical'}`}>
+                            <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                            <span>{connectionStatus}</span>
                         </div>
                         <button className="text-gray-300 hover:text-white relative">
                             <span className="material-icons">notifications</span>
-                            <span className="absolute top-0 right-0 w-2 h-2 bg-status-critical rounded-full border-2 border-primary"></span>
+                            {stats.alerts_count > 0 && (
+                                <span className="absolute top-0 right-0 w-2 h-2 bg-status-critical rounded-full border-2 border-primary"></span>
+                            )}
                         </button>
                         <div className="w-8 h-8 rounded bg-gray-600 overflow-hidden border border-gray-500">
                             <img alt="User Avatar" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrHRiKDj9nmI0mfjVat_w2JaYQR7b33sWN3wjiGTngG-KJyivb6VKf7WYj86oeXCJ32f-IAwjWk5zr0BnBZMGU7Ukeo2LwW1AJy9AKedGdw5SChdtFmXSiV0tskONEWXhd7JN0Qew1zJDWvZcubhFiudAp6gXg8PYhJ7vIRhhfA1jCvQqi__hehYibgpSD5bubaqlr8ne7NfUXtywQQu1Xvlzaow-V0pValejU2scivAlpL3Yric78DkwjrRySd6msMMEehEEmGOmk" />
@@ -64,7 +103,9 @@ export default function Dashboard() {
                             <Link to="/alerts" className="group flex items-center px-2 py-3 text-sm font-medium rounded-lg text-gray-300 hover:bg-primary-light hover:text-white transition-colors">
                                 <span className="material-icons mr-3 text-gray-400 group-hover:text-white">warning</span>
                                 <span className="hidden lg:block">Alerts</span>
-                                <span className="hidden lg:flex ml-auto bg-status-critical text-white py-0.5 px-2 rounded text-xs font-bold">3</span>
+                                {stats.alerts_count > 0 && (
+                                    <span className="hidden lg:flex ml-auto bg-status-critical text-white py-0.5 px-2 rounded text-xs font-bold">{stats.alerts_count}</span>
+                                )}
                             </Link>
                             <Link to="/predictions" className="group flex items-center px-2 py-3 text-sm font-medium rounded-lg text-gray-300 hover:bg-primary-light hover:text-white transition-colors">
                                 <span className="material-icons mr-3 text-gray-400 group-hover:text-white">psychology</span>
@@ -97,8 +138,8 @@ export default function Dashboard() {
                             <div className="flex items-center gap-3">
                                 <span className="material-icons text-status-warning text-3xl">warning_amber</span>
                                 <div>
-                                    <h2 className="text-status-warning font-bold text-lg leading-tight">CURRENT RISK LEVEL: MODERATE</h2>
-                                    <p className="text-primary/70 dark:text-gray-300 text-sm">Seismic activity detected in Sector 4. Proceed with caution.</p>
+                                    <h2 className="text-status-warning font-bold text-lg leading-tight">CURRENT RISK LEVEL: {stats.risk_score > 50 ? 'HIGH' : stats.risk_score > 20 ? 'MODERATE' : 'LOW'}</h2>
+                                    <p className="text-primary/70 dark:text-gray-300 text-sm">Risk Score: {stats.risk_score}%. Proceed with caution.</p>
                                 </div>
                             </div>
                             <div className="flex gap-2">
@@ -154,7 +195,7 @@ export default function Dashboard() {
                                                 <span className="text-sm font-medium text-primary dark:text-white">Sensors Online</span>
                                             </div>
                                             <span className="text-sm font-bold font-mono">
-                                                <AnimatedCounter from={0} to={84} />/85
+                                                <AnimatedCounter from={0} to={stats.active_sensors} />/85
                                             </span>
                                         </li>
                                         <li className="flex items-center justify-between">
@@ -186,32 +227,23 @@ export default function Dashboard() {
                                 >
                                     <div className="p-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
                                         <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Active Alerts</h3>
-                                        <span className="bg-status-critical text-white text-xs font-bold px-2 py-0.5 rounded">3 New</span>
+                                        {stats.alerts_count > 0 && <span className="bg-status-critical text-white text-xs font-bold px-2 py-0.5 rounded">{stats.alerts_count} Active</span>}
                                     </div>
-                                    <div className="divide-y divide-gray-100 dark:divide-gray-700">
-                                        <div className="p-4 bg-status-critical/5 border-l-4 border-status-critical hover:bg-status-critical/10 transition-colors cursor-pointer">
-                                            <div className="flex justify-between mb-1">
-                                                <span className="text-status-critical font-bold text-xs uppercase">Critical</span>
-                                                <span className="text-gray-400 text-xs">2 min ago</span>
-                                            </div>
-                                            <p className="text-sm font-medium text-primary dark:text-white">Minor slide detected</p>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Sector 4-B (Seismic)</p>
-                                        </div>
-                                        <div className="p-4 border-l-4 border-status-warning hover:bg-gray-50 dark:hover:bg-primary-light transition-colors cursor-pointer">
-                                            <div className="flex justify-between mb-1">
-                                                <span className="text-status-warning font-bold text-xs uppercase">Warning</span>
-                                                <span className="text-gray-400 text-xs">15 min ago</span>
-                                            </div>
-                                            <p className="text-sm font-medium text-primary dark:text-white">Vibration threshold</p>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Haul Road C</p>
-                                        </div>
-                                        <div className="p-4 border-l-4 border-gray-300 hover:bg-gray-50 dark:hover:bg-primary-light transition-colors cursor-pointer">
-                                            <div className="flex justify-between mb-1">
-                                                <span className="text-gray-500 font-bold text-xs uppercase">Info</span>
-                                                <span className="text-gray-400 text-xs">1 hr ago</span>
-                                            </div>
-                                            <p className="text-sm font-medium text-primary dark:text-white">Sensor 12 Calibrated</p>
-                                        </div>
+                                    <div className="divide-y divide-gray-100 dark:divide-gray-700 max-h-[300px] overflow-y-auto">
+                                        {alerts.length === 0 ? (
+                                            <div className="p-4 text-center text-gray-400 text-sm">No active alerts</div>
+                                        ) : (
+                                            alerts.map((alert, index) => (
+                                                <div key={index} className={`p-4 border-l-4 ${alert.severity === 'Critical' ? 'border-status-critical bg-status-critical/5' : alert.severity === 'Warning' ? 'border-status-warning' : 'border-gray-300'} hover:bg-gray-50 dark:hover:bg-primary-light transition-colors cursor-pointer`}>
+                                                    <div className="flex justify-between mb-1">
+                                                        <span className={`${alert.severity === 'Critical' ? 'text-status-critical' : alert.severity === 'Warning' ? 'text-status-warning' : 'text-gray-500'} font-bold text-xs uppercase`}>{alert.severity}</span>
+                                                        <span className="text-gray-400 text-xs">{alert.timestamp ? new Date(alert.timestamp).toLocaleTimeString() : 'Just now'}</span>
+                                                    </div>
+                                                    <p className="text-sm font-medium text-primary dark:text-white">{alert.message}</p>
+                                                    {alert.sector && <p className="text-xs text-gray-500 dark:text-gray-400">{alert.sector}</p>}
+                                                </div>
+                                            ))
+                                        )}
                                     </div>
                                 </motion.div>
                             </div>

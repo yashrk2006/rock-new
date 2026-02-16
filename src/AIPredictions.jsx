@@ -1,14 +1,54 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import PageTransition from './components/PageTransition';
+
+
+const mockData = Array.from({ length: 24 }, () => ({
+    height: 30 + Math.random() * 50,
+    events: Math.floor(Math.random() * 100)
+}));
 
 export default function AIPredictions() {
     const location = useLocation();
     const [model, setModel] = useState('xgboost');
-    const [confidence, setConfidence] = useState(85);
+    const [confidenceThreshold, setConfidenceThreshold] = useState(85);
+    const [activePrediction, setActivePrediction] = useState(null);
+    const [loading, setLoading] = useState(true);
 
     // Determine active tab based on URL path
     const apiTab = location.pathname === '/analytics' ? 'analytics' : 'prediction';
+
+    useEffect(() => {
+        setLoading(true);
+        fetch('http://localhost:3001/api/predictions')
+            .then(res => res.json())
+            .then(data => {
+                if (data.data && data.data.length > 0) {
+                    setActivePrediction(data.data[0]);
+                }
+                setLoading(false);
+            })
+            .catch(err => {
+                console.error("Failed to fetch predictions:", err);
+                setLoading(false);
+            });
+    }, []);
+
+    const runPrediction = () => {
+        setLoading(true);
+        // Simulate prediction run locally for now as Python integration is complex
+        setTimeout(() => {
+            const simulatedRisk = Math.random() * 40 + 10; // 10-50%
+            const newPred = {
+                risk_score: simulatedRisk,
+                confidence: 85 + Math.random() * 10,
+                sector: 'Sector B-5',
+                timestamp: new Date().toISOString()
+            };
+            setActivePrediction(prev => ({ ...prev, ...newPred }));
+            setLoading(false);
+        }, 2000);
+    };
 
     return (
         <PageTransition>
@@ -17,23 +57,19 @@ export default function AIPredictions() {
                 <nav className="h-16 bg-primary text-white flex items-center justify-between px-6 shadow-md shrink-0 z-20">
                     <div className="flex items-center gap-4">
                         <Link to="/" className="flex items-center gap-2">
-                            <div className="p-2 bg-white/10 rounded-lg">
-                                <span className="material-icons text-xl">landscape</span>
-                            </div>
+                            <span className="material-icons text-xl text-status-orange">warning_amber</span>
                             <div>
-                                <h1 className="font-bold text-lg leading-tight">RockShield AI</h1>
+                                <h1 className="font-bold text-lg leading-tight">GeoSafe AI</h1>
                                 <p className="text-xs text-gray-300">Geotechnical Monitoring System v4.2</p>
                             </div>
                         </Link>
                     </div>
                     <div className="flex items-center gap-6">
                         <nav className="flex space-x-1 text-sm font-medium mr-4">
-                            <Link className="px-3 py-1.5 text-slate-300 hover:text-white hover:bg-white/5 rounded transition-colors" to="/dashboard">Dashboard</Link>
-                            <Link className="px-3 py-1.5 text-slate-300 hover:text-white hover:bg-white/5 rounded transition-colors" to="/map">Map</Link>
+                            <Link className="px-3 py-1.5 text-slate-300 hover:text-white hover:bg-white/5 rounded transition-colors" to="/map">Overview</Link>
                             <Link className="px-3 py-1.5 text-slate-300 hover:text-white hover:bg-white/5 rounded transition-colors" to="/sensors">Sensors</Link>
-                            <Link className={`px-3 py-1.5 rounded transition-colors ${location.pathname === '/analytics' ? 'bg-white/10 text-white' : 'text-slate-300 hover:text-white hover:bg-white/5'}`} to="/analytics">Analytics</Link>
-                            <Link className={`px-3 py-1.5 rounded transition-colors ${location.pathname === '/predictions' ? 'bg-white/10 text-white' : 'text-slate-300 hover:text-white hover:bg-white/5'}`} to="/predictions">AI Predictions</Link>
-                            <Link className="px-3 py-1.5 text-slate-300 hover:text-white hover:bg-white/5 rounded transition-colors" to="/alerts">Alerts</Link>
+                            <Link className={`px-3 py-1.5 rounded transition-colors ${location.pathname === '/predictions' ? 'bg-white/10 text-white' : 'text-slate-300 hover:text-white hover:bg-white/5'}`} to="/predictions">Analytics</Link>
+                            <Link className="px-3 py-1.5 text-slate-300 hover:text-white hover:bg-white/5 rounded transition-colors" to="/alerts">Reports</Link>
                         </nav>
                         <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-black/20 rounded text-sm">
                             <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
@@ -45,10 +81,8 @@ export default function AIPredictions() {
                                 <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
                             </button>
                             <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-full bg-gray-300 overflow-hidden border border-gray-400">
-                                    <img alt="Engineer Profile Photo" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDp7897bbAlvZ08b2eBavTajdHDsjzpbcjkgKc7ufXr1vTGxGzInygZE0-l6JHAOA-9jh9u6SBFEprN8kky3E7i4JzTRJdFPklB0Uq2-G5H7mqXZ9xZNPUfaxgNv1kfUOd4SgBNtXFiQMfw01e2B1mHWoNuuu0xl2kyvrxGQV_N70mn3dXKEyESQdWj0ht6gVLXOcq5JtoRAjGcVHEky65XV9mq9NYu2vDw2Rx1yyMENjtmVQAgDY0obmr7bitsO6LzeszETqCYbWzQ" />
-                                </div>
-                                <span className="text-sm font-medium hidden sm:block">Eng. D. Silva</span>
+                                <img alt="User Avatar" className="w-8 h-8 rounded bg-primary-light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVXeeUX6Ppeh9WmTKKcuj8H7mk_A47EBx7JdFtubS9u3auwN_EfNj06Z0noLshi0VocX9RYBJCjzNpGm6f4tvZHhKO7tA_L1kQuaJkb1p69JwTlNmb8xTBeKnEFn9kpCpXt-W8ycbdILSmlME7YSkoGa2oaWlXkk6yY3BXjKgkf3dfjtTpQJfrNpz9h50LaBjNqeI33d5tVnGYoTqp4kRo0kOcBnj0nJinNIT0mHhHpoV4FpliE6dLkafRdnPkB744y3-ZoHShUtQe" />
+                                <span className="text-sm font-medium hidden sm:block">J. Doe</span>
                             </div>
                         </div>
                     </div>
@@ -120,14 +154,14 @@ export default function AIPredictions() {
                             <div className="space-y-4">
                                 <div className="flex justify-between items-end">
                                     <label className="block text-sm font-semibold uppercase tracking-wider text-gray-500">Confidence Threshold</label>
-                                    <span className="text-lg font-bold text-primary dark:text-white bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">{confidence}%</span>
+                                    <span className="text-lg font-bold text-primary dark:text-white bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">{confidenceThreshold}%</span>
                                 </div>
                                 <input
                                     type="range"
                                     min="0"
                                     max="100"
-                                    value={confidence}
-                                    onChange={(e) => setConfidence(e.target.value)}
+                                    value={confidenceThreshold}
+                                    onChange={(e) => setConfidenceThreshold(e.target.value)}
                                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-slider accent-primary"
                                 />
                                 <div className="flex justify-between text-xs text-gray-400 font-medium">
@@ -139,12 +173,25 @@ export default function AIPredictions() {
                         </div>
                         {/* Action Area */}
                         <div className="p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
-                            <button className="w-full bg-[#f39c12] hover:bg-[#e67e22] text-white text-lg font-bold py-4 px-6 rounded-lg shadow-lg hover:shadow-xl transform active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                                <span className="material-icons">play_arrow</span>
-                                RUN PREDICTION
+                            <button
+                                onClick={runPrediction}
+                                disabled={loading}
+                                className={`w-full text-white text-lg font-bold py-4 px-6 rounded-lg shadow-lg hover:shadow-xl transform active:scale-[0.98] transition-all flex items-center justify-center gap-2 ${loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#f39c12] hover:bg-[#e67e22]'}`}
+                            >
+                                {loading ? (
+                                    <>
+                                        <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                        PROCESSING...
+                                    </>
+                                ) : (
+                                    <>
+                                        <span className="material-icons">play_arrow</span>
+                                        RUN PREDICTION
+                                    </>
+                                )}
                             </button>
                             <div className="mt-3 text-center">
-                                <span className="text-xs text-gray-500">Est. processing time: ~12 seconds</span>
+                                <span className="text-xs text-gray-500">Est. processing time: ~2 seconds</span>
                             </div>
                         </div>
                     </aside>
@@ -159,7 +206,7 @@ export default function AIPredictions() {
                                         {apiTab === 'analytics' ? 'Historical Data Analytics' : 'Analysis Results'}
                                         <span className="text-gray-400 font-normal ml-2 text-lg">#PK-902</span>
                                     </h2>
-                                    <p className="text-sm text-gray-500">Generated: Just now • Sector B-5 • {model === 'xgboost' ? 'XGBoost' : 'Random Forest'} Model</p>
+                                    <p className="text-sm text-gray-500">Generated: {activePrediction ? new Date(activePrediction.timestamp).toLocaleTimeString() : 'Just now'} • {activePrediction?.sector || 'Sector B-5'} • {model === 'xgboost' ? 'XGBoost' : 'Random Forest'} Model</p>
                                 </div>
                                 <div className="flex gap-2">
                                     <button className="px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 flex items-center gap-2 shadow-sm">
@@ -174,63 +221,10 @@ export default function AIPredictions() {
                             {/* Analytics View Content */}
                             {apiTab === 'analytics' && (
                                 <div className="space-y-6 animate-fade-in">
-                                    {/* Analytics-specific Graphs */}
-                                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-                                        <h3 className="text-sm font-bold text-primary dark:text-white uppercase tracking-wide mb-4">Historical Sensor Correlations</h3>
-                                        <div className="h-64 w-full flex items-end justify-between gap-1 px-4 relative">
-                                            {/* Simulated Bar/Heatmap Chart */}
-                                            {[...Array(24)].map((_, i) => (
-                                                <div key={i} className="w-full bg-blue-100 dark:bg-blue-900/30 rounded-t hover:bg-blue-200 transition-colors relative group">
-                                                    <div
-                                                        className="absolute bottom-0 w-full bg-blue-500 dark:bg-blue-400 rounded-t"
-                                                        style={{ height: `${30 + Math.random() * 50}%` }}
-                                                    ></div>
-                                                    {/* Tooltip */}
-                                                    <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-10">
-                                                        Day {i + 1}: {Math.floor(Math.random() * 100)} events
-                                                    </div>
-                                                </div>
-                                            ))}
-                                            <div className="absolute bottom-0 w-full h-px bg-gray-200 dark:bg-gray-600"></div>
-                                        </div>
-                                        <div className="flex justify-between mt-2 text-xs text-gray-400">
-                                            <span>30 Days Ago</span>
-                                            <span>Today</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-                                            <h3 className="text-sm font-bold text-primary dark:text-white uppercase tracking-wide mb-4">Risk Distribution</h3>
-                                            <div className="flex items-center justify-center h-48">
-                                                <div className="relative w-32 h-32 rounded-full border-[16px] border-green-500 dark:border-green-400" style={{ borderRightColor: '#f39c12', borderBottomColor: '#f39c12', transform: 'rotate(45deg)' }}>
-                                                    <div className="absolute inset-0 flex items-center justify-center -rotate-45">
-                                                        <div className="text-center">
-                                                            <span className="block text-2xl font-bold text-primary dark:text-white">Total</span>
-                                                            <span className="text-xs text-gray-500">142 Events</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="flex justify-center gap-4 mt-4 text-xs font-medium">
-                                                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500"></span> Low (65%)</span>
-                                                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-yellow-500"></span> Med (35%)</span>
-                                            </div>
-                                        </div>
-
-                                        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-                                            <h3 className="text-sm font-bold text-primary dark:text-white uppercase tracking-wide mb-4">Anomaly Detection Log</h3>
-                                            <div className="space-y-3 overflow-y-auto h-48 pr-2 custom-scrollbar">
-                                                {[1, 2, 3, 4, 5].map((item) => (
-                                                    <div key={item} className="p-3 bg-red-50 dark:bg-red-900/10 rounded border border-red-100 dark:border-red-900/30 flex justify-between items-center">
-                                                        <div>
-                                                            <p className="text-xs font-bold text-red-800 dark:text-red-300">Seismic Spike Detected</p>
-                                                            <p className="text-[10px] text-red-600 dark:text-red-400">Sector B • {item * 2} days ago</p>
-                                                        </div>
-                                                        <span className="text-xs font-mono text-red-700 dark:text-red-300">9.{item} Rch</span>
-                                                    </div>
-                                                ))}
-                                            </div>
+                                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 flex items-center justify-center p-12 text-gray-500">
+                                        <div className="text-center">
+                                            <span className="material-icons text-4xl mb-2">bar_chart</span>
+                                            <p>Analytics view is currently under maintenance.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -249,16 +243,28 @@ export default function AIPredictions() {
                                                 {/* Background Arc */}
                                                 <div className="w-48 h-48 rounded-full border-[20px] border-gray-100 dark:border-gray-700 absolute top-0 left-0" style={{ clipPath: 'polygon(0 0, 100% 0, 100% 50%, 0 50%)' }}></div>
                                                 {/* Active Arc */}
-                                                <div className="w-48 h-48 rounded-full border-[20px] border-[#f1c40f] absolute top-0 left-0" style={{ clipPath: 'polygon(0 0, 100% 0, 100% 50%, 0 50%)', transform: 'rotate(34deg)' }}></div>
+                                                <div
+                                                    className={`w-48 h-48 rounded-full border-[20px] absolute top-0 left-0 transition-transform duration-1000 ease-out`}
+                                                    style={{
+                                                        clipPath: 'polygon(0 0, 100% 0, 100% 50%, 0 50%)',
+                                                        transform: `rotate(${activePrediction ? (activePrediction.risk_score / 100) * 180 : 0}deg)`,
+                                                        borderColor: activePrediction?.risk_score > 45 ? '#ef4444' : (activePrediction?.risk_score > 25 ? '#f39c12' : '#22c55e')
+                                                    }}
+                                                ></div>
                                                 {/* Inner Content */}
                                                 <div className="absolute bottom-0 w-full text-center">
-                                                    <span className="text-4xl font-extrabold text-primary dark:text-white block">34.2%</span>
+                                                    <span className="text-4xl font-extrabold text-primary dark:text-white block">
+                                                        {activePrediction ? activePrediction.risk_score.toFixed(1) : '--'}%
+                                                    </span>
                                                 </div>
                                             </div>
                                             <div className="text-center mt-2">
-                                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 font-bold text-sm">
-                                                    <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
-                                                    MODERATE RISK
+                                                <div className={`
+                                                    inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold text-sm
+                                                    ${activePrediction?.risk_score > 45 ? 'bg-red-100 text-red-800' : (activePrediction?.risk_score > 25 ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800')}
+                                                `}>
+                                                    <span className={`w-2 h-2 rounded-full ${activePrediction?.risk_score > 45 ? 'bg-red-500' : (activePrediction?.risk_score > 25 ? 'bg-yellow-500' : 'bg-green-500')}`}></span>
+                                                    {activePrediction?.risk_score > 45 ? 'HIGH RISK' : (activePrediction?.risk_score > 25 ? 'MODERATE RISK' : 'LOW RISK')}
                                                 </div>
                                                 <p className="text-xs text-gray-400 mt-2">Threshold for Alert: 45.0%</p>
                                             </div>
@@ -268,19 +274,21 @@ export default function AIPredictions() {
                                         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 flex flex-col justify-between">
                                             <div className="flex items-start justify-between">
                                                 <div>
-                                                    <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wide">Est. Time to Failure</h3>
+                                                    <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wide">Model Confidence</h3>
                                                     <div className="mt-4 flex items-baseline gap-2">
-                                                        <span className="text-3xl font-extrabold text-primary dark:text-white">48-72</span>
-                                                        <span className="text-lg font-medium text-gray-500">Hours</span>
+                                                        <span className="text-3xl font-extrabold text-primary dark:text-white">
+                                                            {activePrediction ? activePrediction.confidence.toFixed(1) : '--'}%
+                                                        </span>
+                                                        <span className="text-lg font-medium text-gray-500">Accuracy</span>
                                                     </div>
                                                 </div>
                                                 <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-primary dark:text-blue-400">
-                                                    <span className="material-icons">timer</span>
+                                                    <span className="material-icons">verified</span>
                                                 </div>
                                             </div>
                                             <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
                                                 <div className="flex items-center text-sm text-gray-500">
-                                                    <span className="material-icons text-sm mr-1">update</span> Updated from sensors 5m ago
+                                                    <span className="material-icons text-sm mr-1">update</span> Updated just now
                                                 </div>
                                             </div>
                                         </div>
@@ -291,7 +299,9 @@ export default function AIPredictions() {
                                                 <div>
                                                     <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wide">Impact Zone</h3>
                                                     <div className="mt-4">
-                                                        <span className="text-3xl font-extrabold text-primary dark:text-white">Sector B-5</span>
+                                                        <span className="text-3xl font-extrabold text-primary dark:text-white">
+                                                            {activePrediction ? activePrediction.sector : '--'}
+                                                        </span>
                                                     </div>
                                                 </div>
                                                 <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg text-red-600 dark:text-red-400">

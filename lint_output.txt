@@ -1,0 +1,46 @@
+
+> rockfall-web@0.0.0 lint
+> eslint .
+
+
+C:\Users\Pinky\OneDrive\ROCKFALL.AI\src\AIPredictions.jsx
+  186:82  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+  184 |                                                     <div
+  185 |                                                         className="absolute bottom-0 w-full bg-blue-500 dark:bg-blue-400 rounded-t"
+> 186 |                                                         style={{ height: `${30 + Math.random() * 50}%` }}
+      |                                                                                  ^^^^^^^^^^^^^ Cannot call impure function
+  187 |                                                     ></div>
+  188 |                                                     {/* Tooltip */}
+  189 |                                                     <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-10">  react-hooks/purity
+  190:82  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+  188 |                                                     {/* Tooltip */}
+  189 |                                                     <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-10">
+> 190 |                                                         Day {i + 1}: {Math.floor(Math.random() * 100)} events
+      |                                                                                  ^^^^^^^^^^^^^ Cannot call impure function
+  191 |                                                     </div>
+  192 |                                                 </div>
+  193 |                                             ))}                                                                                     react-hooks/purity
+
+C:\Users\Pinky\OneDrive\ROCKFALL.AI\src\Dashboard.jsx
+  5:10  error  'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\Pinky\OneDrive\ROCKFALL.AI\src\LandingPage.jsx
+  3:10  error  'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\Pinky\OneDrive\ROCKFALL.AI\src\components\HoverCard.jsx
+  1:10  error  'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\Pinky\OneDrive\ROCKFALL.AI\src\components\PageTransition.jsx
+  1:10  error  'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\Pinky\OneDrive\ROCKFALL.AI\src\components\TextReveal.jsx
+  1:10  error  'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+✖ 7 problems (7 errors, 0 warnings)
+
