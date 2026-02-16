@@ -1,10 +1,17 @@
-const sqlite3 = require('sqlite3').verbose();
-const path = require('path');
-const bcrypt = require('bcryptjs');
+import sqlite3 from 'sqlite3';
+import path from 'path';
+import bcrypt from 'bcryptjs';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const verboseSqlite3 = sqlite3.verbose();
 
 const dbPath = path.resolve(__dirname, 'rockfall.db');
 
-const db = new sqlite3.Database(dbPath, (err) => {
+const db = new verboseSqlite3.Database(dbPath, (err) => {
     if (err) {
         console.error('Could not connect to database', err);
     } else {
@@ -87,7 +94,7 @@ function initDatabase() {
         db.get("SELECT count(*) as count FROM sensors", (err, row) => {
             if (row.count === 0) {
                 console.log("Seeding Database...");
-                conststmt = db.prepare("INSERT INTO sensors VALUES (?, ?, ?, ?, ?, ?)");
+                const stmt = db.prepare("INSERT INTO sensors (id, type, status, battery_level, sector) VALUES (?, ?, 'Online', ?, ?)");
                 // Create 85 sensors as mentioned in UI
                 const sensorTypes = ['LiDAR', 'Seismic', 'Inclinometer', 'Accelerometer'];
                 const sectors = ['Sector A-1', 'Sector A-2', 'Sector B-1', 'Sector B-2', 'North Slope', 'East Waste'];
@@ -96,13 +103,13 @@ function initDatabase() {
                     const id = `SENS-${String(i).padStart(3, '0')}`;
                     const type = sensorTypes[Math.floor(Math.random() * sensorTypes.length)];
                     const sector = sectors[Math.floor(Math.random() * sectors.length)];
-                    db.run(`INSERT INTO sensors (id, type, status, battery_level, sector) VALUES (?, ?, 'Online', ?, ?)`,
-                        [id, type, Math.floor(Math.random() * 20) + 80, sector]);
+                    stmt.run(id, type, Math.floor(Math.random() * 20) + 80, sector);
                 }
+                stmt.finalize();
                 console.log("Seeded Sensors.");
             }
         });
     });
 }
 
-module.exports = { db, initDatabase };
+export { db, initDatabase };

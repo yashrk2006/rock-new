@@ -1,4 +1,4 @@
-const { db } = require('./database');
+import { db } from './database.js';
 
 function startSimulation(io) {
     console.log("Starting Simulation Engine...");
@@ -85,4 +85,4 @@ function startSimulation(io) {
     }, 30000);
 }
 
-module.exports = { startSimulation };
+export { startSimulation };

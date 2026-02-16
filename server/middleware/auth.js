@@ -1,4 +1,4 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
 const JWT_SECRET = 'your-secret-key-change-in-production'; // TODO: Move to .env
 
@@ -30,4 +30,4 @@ const authorizeRole = (role) => {
     };
 };
 
-module.exports = { authenticateToken, authorizeRole, JWT_SECRET };
+export { authenticateToken, authorizeRole, JWT_SECRET };

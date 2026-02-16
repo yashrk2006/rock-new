@@ -1,13 +1,13 @@
-const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
-const cors = require('cors');
-const cookieParser = require('cookie-parser');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const { db, initDatabase } = require('./database');
-const { startSimulation } = require('./simulate');
-const { authenticateToken, JWT_SECRET } = require('./middleware/auth');
+import express from 'express';
+import http from 'http';
+import { Server } from 'socket.io';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { db, initDatabase } from './database.js';
+import { startSimulation } from './simulate.js';
+import { authenticateToken, JWT_SECRET } from './middleware/auth.js';
 
 const app = express();
 app.use(cors({
